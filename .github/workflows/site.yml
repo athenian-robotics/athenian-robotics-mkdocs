@@ -1,0 +1,66 @@
+name: Site
+
+# Builds the site the way make website does, from the versions uv.lock pins, failing on any warning (a broken link,
+# say), and checks that requirements.txt, which Netlify installs, is the export of uv.lock. Netlify builds and
+# publishes the site itself; this is the check a pull request gets before it reaches master.
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - "docs/**"
+      - "zensical.toml"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "requirements.txt"
+      - ".python-version"
+      - "Makefile"
+      - ".github/workflows/site.yml"
+  pull_request:
+    branches: [ master ]
+    paths:
+      - "docs/**"
+      - "zensical.toml"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "requirements.txt"
+      - ".python-version"
+      - "Makefile"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions: { }
+
+concurrency:
+  # A new push to a pull request supersedes the run for the old one; each master commit gets a group of its own.
+  group: site-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No cache: the build is quick
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+
+      # Installs Zensical at the version uv.lock pins, with the Python in .python-version, then builds the site
+      - name: Build the site
+        run: make website
+
+      # Dependabot's uv.lock updates are skipped: the Dependabot workflow re-exports requirements.txt onto them
+      - name: Check that requirements.txt matches uv.lock
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
+        run: |
+          make requirements
+          git diff --exit-code requirements.txt || {
+            echo "::error file=requirements.txt::requirements.txt does not match uv.lock. Run make requirements and commit the result."
+            exit 1
+          }

@@ -1,0 +1,28 @@
+# Keeps the workflow actions and the site's Python lock (pyproject.toml and uv.lock) current. Actions are pinned to
+# commit SHAs with the version in a trailing comment; Dependabot updates the SHA and the comment together. Updates are
+# grouped per ecosystem, so a routine week produces one PR each rather than one per dependency.
+# Each update waits 7 days after its release (zizmor's dependabot-cooldown audit), so a compromised release is usually
+# pulled before it reaches a PR; Dependabot security updates aren't held back.
+# Netlify installs requirements.txt, not uv.lock, so the Dependabot workflow re-exports requirements.txt onto each uv
+# update's PR.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      site:
+        patterns: ["*"]
