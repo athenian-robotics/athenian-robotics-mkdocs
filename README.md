@@ -2,21 +2,22 @@
 
 ## Setup
 1. Clone the [athenian-robotics-mkdocs](https://github.com/athenian-robotics/athenian-robotics-mkdocs) repo.
-2. Install [MkDocs](https://www.mkdocs.org).
-3. Install the [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) theme.
-4. Install the [Pygments](http://pygments.org/) syntax highlighter.
-5. Install the [PyMdown Extensions](https://facelessuser.github.io/pymdown-extensions/) Markdown extensions.
+2. Install [uv](https://docs.astral.sh/uv/).
 
-```commandline
-pipx install mkdocs mkdocs-material Pygments pymdown-extensions
-```
+The site is built with [Zensical](https://zensical.org) and configured in `zensical.toml`.
+The Makefile targets run Zensical with uv, at the versions `uv.lock` pins,
+so there is nothing else to install.
+Netlify builds the site with the settings in `netlify.toml`, installing `requirements.txt`,
+which `make upgrade-site` exports from `uv.lock`.
 
 ## Makefile Targets
 | Command               | Description                                   |
 |:----------------------|:----------------------------------------------|
 | `make website`        | Build the website in site/                    |
-| `make clean`          | Delete site/                                  |
-| `make serve`         | Start the live-reloading docs server          |
+| `make clean`          | Delete site/ and Zensical's .cache/           |
+| `make serve`          | Start the live-reloading docs server          |
+| `make check-site`     | List what upgrade-site would change (changes nothing) |
+| `make upgrade-site`   | Upgrade Zensical and its dependencies to versions at least 7 days old, and re-export requirements.txt |
 
 ## Additional Athenian GitHub Organizations  
 * [Athenian Programming](https://github.com/athenian-programming)

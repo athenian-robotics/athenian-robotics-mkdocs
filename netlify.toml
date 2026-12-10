@@ -1,0 +1,5 @@
+# Netlify installs requirements.txt (Zensical) with the Python version in runtime.txt,
+# then runs this command. These settings override the build settings in the Netlify UI.
+[build]
+  command = "zensical build --clean"
+  publish = "site"
