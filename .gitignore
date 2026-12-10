@@ -1,6 +1,8 @@
 site
 .cache
 .venv
+.impeccable/*
+!.impeccable/config.json
 .idea
 .site
 .DS_Store
