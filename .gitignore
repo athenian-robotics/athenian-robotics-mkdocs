@@ -1,4 +1,6 @@
 site
+.cache
+.venv
 .idea
 .site
 .DS_Store
@@ -6,4 +8,4 @@ site
 .profile
 .settings
 *.tmp
-
+!uv.lock

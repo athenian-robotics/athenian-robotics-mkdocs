@@ -1,0 +1,11 @@
+[project]
+name = "athenian-robotics-mkdocs"
+version = "0.1.0"
+description = "The Athenian Acropolis Robotics documentation site, built with Zensical"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "zensical>=0.1.5",
+]
