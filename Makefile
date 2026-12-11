@@ -1,6 +1,4 @@
-# Zensical runs at the versions uv.lock pins. requirements.txt is exported from uv.lock for Netlify,
-# which installs it with pip; make upgrade-site keeps the two in step, CI checks that they match, and
-# the Dependabot workflow re-exports it on Dependabot's uv.lock updates.
+# Zensical runs with uv, at the versions uv.lock pins, as it does in the Site workflow
 ZENSICAL := env -u VIRTUAL_ENV uv run --locked zensical
 
 # Hand upgrades of the site's lock wait out a 7-day cooldown, as Dependabot's do: uv considers no file
@@ -23,14 +21,9 @@ check-site:
 
 upgrade-site:
 	env -u VIRTUAL_ENV uv lock --upgrade --exclude-newer "$(SITE_COOLDOWN)" \
-		&& env -u VIRTUAL_ENV uv lock \
-		&& $(MAKE) requirements
-
-# Writes requirements.txt, the versions uv.lock pins with their hashes, for Netlify's pip install
-requirements:
-	env -u VIRTUAL_ENV uv export --frozen --no-emit-project --quiet --output-file requirements.txt
+		&& env -u VIRTUAL_ENV uv lock
 
 clean:
 	rm -rf site .cache
 
-.PHONY: default website serve check-site upgrade-site requirements clean
+.PHONY: default website serve check-site upgrade-site clean

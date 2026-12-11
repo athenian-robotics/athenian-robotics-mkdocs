@@ -4,9 +4,6 @@ name: Site
 # say), and publishes it to GitHub Pages at www.athenian-robotics.org. A pull request that changes the site gets the
 # build as a check, and nothing is published until it reaches master. GitHub Pages must be set to deploy from GitHub
 # Actions (Settings > Pages > Build and deployment > Source), with www.athenian-robotics.org as its custom domain.
-#
-# Netlify serves the domain until its DNS records move to GitHub Pages, building the site from requirements.txt, so
-# the build also checks that requirements.txt is the export of uv.lock.
 on:
   push:
     branches: [ master ]
@@ -15,7 +12,6 @@ on:
       - "zensical.toml"
       - "pyproject.toml"
       - "uv.lock"
-      - "requirements.txt"
       - ".python-version"
       - "Makefile"
       - ".github/workflows/site.yml"
@@ -26,7 +22,6 @@ on:
       - "zensical.toml"
       - "pyproject.toml"
       - "uv.lock"
-      - "requirements.txt"
       - ".python-version"
       - "Makefile"
       - ".github/workflows/site.yml"
@@ -59,16 +54,6 @@ jobs:
       # Installs Zensical at the version uv.lock pins, with the Python in .python-version, then builds the site
       - name: Build the site
         run: make website
-
-      # Dependabot's uv.lock updates are skipped: the Dependabot workflow re-exports requirements.txt onto them
-      - name: Check that requirements.txt matches uv.lock
-        if: github.event.pull_request.user.login != 'dependabot[bot]'
-        run: |
-          make requirements
-          git diff --exit-code requirements.txt || {
-            echo "::error file=requirements.txt::requirements.txt does not match uv.lock. Run make requirements and commit the result."
-            exit 1
-          }
 
       - name: Upload the site for GitHub Pages
         if: github.event_name != 'pull_request'
