@@ -7,13 +7,16 @@
 The site is built with [Zensical](https://zensical.org) and configured in `zensical.toml`.
 The Makefile targets run Zensical with uv, at the versions `uv.lock` pins,
 so there is nothing else to install.
-Netlify builds the site with the settings in `netlify.toml`, installing `requirements.txt`,
+The Site workflow publishes the site to GitHub Pages at [www.athenian-robotics.org](https://www.athenian-robotics.org)
+whenever a change to it reaches master.
+Until the domain's DNS records move from Netlify to GitHub Pages, Netlify serves the site,
+building it with the settings in `netlify.toml` and installing `requirements.txt`,
 which `make requirements` exports from `uv.lock`.
 
 ## GitHub Actions and Dependabot
 | Workflow     | What it does                                                                                    |
 |:-------------|:------------------------------------------------------------------------------------------------|
-| `site.yml`   | Builds the site with `make website` and checks that `requirements.txt` matches `uv.lock`        |
+| `site.yml`   | Builds the site with `make website`, checks that `requirements.txt` matches `uv.lock`, and publishes the site to GitHub Pages from master |
 | `dependabot.yml` | Re-exports `requirements.txt` onto Dependabot's `uv.lock` updates, so Netlify gets the new versions |
 | `zizmor.yml` | Audits the workflows and `dependabot.yml` for security problems                                  |
 
