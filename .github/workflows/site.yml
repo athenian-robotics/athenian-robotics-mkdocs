@@ -1,8 +1,12 @@
 name: Site
 
 # Builds the site the way make website does, from the versions uv.lock pins, failing on any warning (a broken link,
-# say), and checks that requirements.txt, which Netlify installs, is the export of uv.lock. Netlify builds and
-# publishes the site itself; this is the check a pull request gets before it reaches master.
+# say), and publishes it to GitHub Pages at www.athenian-robotics.org. A pull request that changes the site gets the
+# build as a check, and nothing is published until it reaches master. GitHub Pages must be set to deploy from GitHub
+# Actions (Settings > Pages > Build and deployment > Source), with www.athenian-robotics.org as its custom domain.
+#
+# Netlify serves the domain until its DNS records move to GitHub Pages, building the site from requirements.txt, so
+# the build also checks that requirements.txt is the export of uv.lock.
 on:
   push:
     branches: [ master ]
@@ -31,9 +35,10 @@ on:
 permissions: { }
 
 concurrency:
-  # A new push to a pull request supersedes the run for the old one; each master commit gets a group of its own.
-  group: site-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
+  # A new push to a pull request supersedes the check for the old one. Deploys share one group and are never cancelled,
+  # as GitHub advises for Pages, so a deploy in progress always finishes and the next one waits for it.
+  group: site-${{ github.event.pull_request.number || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -64,3 +69,24 @@ jobs:
             echo "::error file=requirements.txt::requirements.txt does not match uv.lock. Run make requirements and commit the result."
             exit 1
           }
+
+      - name: Upload the site for GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write # to deploy the uploaded site to GitHub Pages
+      id-token: write # to prove to GitHub Pages that the deployment comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
