@@ -10,6 +10,33 @@ so there is nothing else to install.
 The Site workflow publishes the site to GitHub Pages at [www.athenian-robotics.org](https://www.athenian-robotics.org)
 whenever a change to it reaches master.
 
+## Custom Domain
+The site is served at `www.athenian-robotics.org`, which matches `site_url` in `zensical.toml`.
+GitHub Pages is configured under Settings > Pages:
+
+- **Source:** GitHub Actions
+- **Custom domain:** `www.athenian-robotics.org`.
+  With an Actions deployment, the domain is set only here; GitHub ignores a `CNAME` file in the site.
+- **Enforce HTTPS:** on
+
+The domain's DNS provider has these records
+(`dig NS athenian-robotics.org` shows which provider serves them):
+
+| Name  | Type  | Value                                                                    |
+|:------|:------|:-------------------------------------------------------------------------|
+| `www` | CNAME | `athenian-robotics.github.io`                                            |
+| `@`   | A     | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
+
+GitHub redirects `athenian-robotics.org` and `athenian-robotics.github.io/athenian-robotics-mkdocs/`
+to `https://www.athenian-robotics.org/`, and issues and renews the HTTPS certificate for both names.
+
+- **Use `@` for the bare domain's A records, not `*`.**
+  A `*` record doesn't cover the bare domain, and it points every subdomain at GitHub Pages,
+  which lets anyone publish a Pages site at one of them.
+- **After a DNS change, Settings > Pages can show "DNS check unsuccessful" for a while.**
+  GitHub may still have the old record cached for up to its TTL (an hour for `www`).
+  Click **Check again** after that; GitHub requests the certificate once the check passes.
+
 ## GitHub Actions and Dependabot
 | Workflow     | What it does                                                                                    |
 |:-------------|:------------------------------------------------------------------------------------------------|
